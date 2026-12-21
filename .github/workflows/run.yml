@@ -1,0 +1,25 @@
+name: vs1
+
+# GitHub cuts a single job at six hours (360 min), so this runs once a day
+# and the daily run restarts the script from scratch.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 0 * * *"
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: pip install requests
+      - name: Run vs1.py
+        env:
+          DUO_JWT_TOKEN: ${{ secrets.DUO_JWT_TOKEN }}
+          DUO_CSRF_TOKEN: ${{ secrets.DUO_CSRF_TOKEN }}
+          DUO_USER_ID: ${{ secrets.DUO_USER_ID }}
+        run: python vs1.py

@@ -19,6 +19,7 @@ jobs:
         run: pip install requests
       - name: Run vs1.py
         env:
+          PYTHONUNBUFFERED: "1"
           DUO_JWT_TOKEN: ${{ secrets.DUO_JWT_TOKEN }}
           DUO_CSRF_TOKEN: ${{ secrets.DUO_CSRF_TOKEN }}
           DUO_USER_ID: ${{ secrets.DUO_USER_ID }}

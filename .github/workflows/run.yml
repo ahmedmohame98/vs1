@@ -7,6 +7,9 @@ on:
   schedule:
     - cron: "0 0 * * *"
 
+permissions:
+  contents: write
+
 jobs:
   run:
     runs-on: ubuntu-latest
@@ -15,6 +18,23 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+      # Heartbeat: keeps the repository active so GitHub does not pause the
+      # daily schedule after 60 days without activity. It writes a timestamp
+      # and nothing else. It runs before the long step, because a step placed
+      # after it would never run: the job is cut at six hours while the
+      # script is still looping.
+      - name: Heartbeat commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          date -u +"%Y-%m-%dT%H:%M:%SZ" > heartbeat.txt
+          git add heartbeat.txt
+          if git diff --cached --quiet; then
+            echo "Heartbeat unchanged, nothing to commit."
+          else
+            git commit -m "Heartbeat $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+            git push origin HEAD:main || echo "Heartbeat push skipped (not fatal)."
+          fi
       - name: Install dependencies
         run: pip install requests
       - name: Run vs1.py

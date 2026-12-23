@@ -20,7 +20,7 @@ base_payload = {
     "awardXp": True,
     "completedBonusChallenge": True,
     "fromLanguage": "ar",
-    "hasXpBoost": True,
+    "hasXpBoost": False,
     "illustrationFormat": "svg",
     "isFeaturedStoryInPracticeHub": False,
     "isLegendaryMode": True,

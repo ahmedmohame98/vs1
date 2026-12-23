@@ -129,4 +129,4 @@ if __name__ == "__main__":
                 time.sleep(1)
     except KeyboardInterrupt:
         stop.set()
-        print("تم إيقاف التكرار."
+        print("تم إيقاف التكرار.")

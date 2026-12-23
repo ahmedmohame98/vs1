@@ -20,7 +20,7 @@ base_payload = {
     "awardXp": True,
     "completedBonusChallenge": True,
     "fromLanguage": "ar",
-    "hasXpBoost": False,
+    "hasXpBoost": True,
     "illustrationFormat": "svg",
     "isFeaturedStoryInPracticeHub": False,
     "isLegendaryMode": True,
@@ -35,6 +35,7 @@ base_payload = {
     "storyId": story_id,
 }
 
+extra = {"hasXpBoost": True, "xpBoostMultiplier": 24.731, "multiplier": 1}
 
 TARGET_RPS = 3      # فوق 20
 WORKERS = 60         # 60 ثريد يشيلوا الـ 25 req/s مرتاحين
@@ -97,6 +98,7 @@ def worker():
         n = next(counter)
         payload = base_payload.copy()
         payload["startTime"] = int(time.time()) - 120
+        payload.update(extra)
 
         try:
             res = session.post(url, json=payload, timeout=15)
@@ -127,4 +129,4 @@ if __name__ == "__main__":
                 time.sleep(1)
     except KeyboardInterrupt:
         stop.set()
-        print("تم إيقاف التكرار.")
+        print("تم إيقاف التكرار."

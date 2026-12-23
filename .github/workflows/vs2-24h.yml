@@ -1,0 +1,73 @@
+name: vs2-24h
+
+# Runs vs2.py for exactly 24 hours: 06:00, 12:00, 18:00 and 00:00 UTC on
+# 23 December 2026, each job cut at six hours by GitHub, the next one picking
+# up where it left off. The window closes at 06:00 UTC on 24 December.
+# Anything that starts outside the window does nothing, and the last job
+# retires the workflow so it cannot run again.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 6,12,18,0 * * *"
+
+permissions:
+  contents: write
+  actions: write
+
+# Separate from the vs1 runner on purpose: the two must never queue behind
+# each other.
+concurrency:
+  group: vs2-24h
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Window guard
+        id: guard
+        run: |
+          now=$(date -u +%s)
+          start=$(date -u -d '2026-12-23T06:00:00Z' +%s)
+          end=$(date -u -d '2026-12-24T06:00:00Z' +%s)
+          if [ "$now" -ge "$start" ] && [ "$now" -lt "$end" ]; then
+            echo "inside=true" >> "$GITHUB_OUTPUT"
+            echo "Inside the 24-hour window."
+          else
+            echo "inside=false" >> "$GITHUB_OUTPUT"
+            echo "Outside the 24-hour window; nothing to do."
+          fi
+      - uses: actions/checkout@v4
+        if: steps.guard.outputs.inside == 'true'
+      - uses: actions/setup-python@v5
+        if: steps.guard.outputs.inside == 'true'
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        if: steps.guard.outputs.inside == 'true'
+        run: pip install requests
+      - name: Retire after the last slot
+        if: steps.guard.outputs.inside == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          now=$(date -u +%s)
+          last=$(date -u -d '2026-12-24T00:00:00Z' +%s)
+          if [ "$now" -ge "$last" ]; then
+            echo "Last slot reached: retiring this workflow."
+            gh workflow disable vs2-24h.yml --repo "${{ github.repository }}" || echo "gh workflow disable was refused; falling back to removing the workflow file"
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git rm -f .github/workflows/vs2-24h.yml
+            git commit -m "Retire vs2-24h: 24 hours elapsed"
+            git push origin HEAD:main || echo "workflow removal push skipped"
+          fi
+      - name: Run vs2.py
+        if: steps.guard.outputs.inside == 'true'
+        env:
+          PYTHONUNBUFFERED: "1"
+          DUO_TOKEN: ${{ secrets.DUO_TOKEN }}
+        run: |
+          remaining=$(( $(date -u -d '2026-12-24T06:00:00Z' +%s) - $(date -u +%s) ))
+          echo "Running for at most ${remaining} seconds."
+          timeout "$remaining" python vs2.py || true

@@ -1,7 +1,7 @@
 name: vs2-24h
 
-# Runs vs2.py for exactly 24 hours, starting 03:45 UTC on 23 December 2026
-# and closing at 03:45 UTC on 24 December. GitHub cuts every job at six hours,
+# Runs vs2.py for exactly 24 hours, starting 03:40 UTC on 23 December 2026
+# and closing at 03:40 UTC on 24 December. GitHub cuts every job at six hours,
 # so the runs chain: the dispatch that starts it now, then the 06:00, 12:00,
 # 18:00 and 00:00 UTC slots queue behind it in the same concurrency group and
 # pick up where the previous job was cut. Anything that starts outside the
@@ -30,8 +30,8 @@ jobs:
         id: guard
         run: |
           now=$(date -u +%s)
-          start=$(date -u -d '2026-12-23T03:45:00Z' +%s)
-          end=$(date -u -d '2026-12-24T03:45:00Z' +%s)
+          start=$(date -u -d '2026-12-23T03:40:00Z' +%s)
+          end=$(date -u -d '2026-12-24T03:40:00Z' +%s)
           if [ "$now" -ge "$start" ] && [ "$now" -lt "$end" ]; then
             echo "inside=true" >> "$GITHUB_OUTPUT"
             echo "Inside the 24-hour window."
@@ -54,7 +54,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           now=$(date -u +%s)
-          end=$(date -u -d '2026-12-24T03:45:00Z' +%s)
+          end=$(date -u -d '2026-12-24T03:40:00Z' +%s)
           last=$(( end - 6 * 3600 ))
           if [ "$now" -ge "$last" ]; then
             echo "Final six-hour stretch: retiring this workflow."
@@ -71,6 +71,6 @@ jobs:
           PYTHONUNBUFFERED: "1"
           DUO_TOKEN: ${{ secrets.DUO_TOKEN }}
         run: |
-          remaining=$(( $(date -u -d '2026-12-24T03:45:00Z' +%s) - $(date -u +%s) ))
+          remaining=$(( $(date -u -d '2026-12-24T03:40:00Z' +%s) - $(date -u +%s) ))
           echo "Running for at most ${remaining} seconds."
           timeout "$remaining" python vs2.py || true

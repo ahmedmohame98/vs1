@@ -73,4 +73,12 @@ jobs:
         run: |
           remaining=$(( $(date -u -d '2026-12-24T03:40:00Z' +%s) - $(date -u +%s) ))
           echo "Running for at most ${remaining} seconds."
-          timeout "$remaining" python vs2.py || true
+          set +e
+          timeout "$remaining" python vs2.py
+          code=$?
+          set -e
+          if [ "$code" -eq 124 ]; then
+            echo "24-hour window reached; stopping cleanly."
+            exit 0
+          fi
+          exit "$code"

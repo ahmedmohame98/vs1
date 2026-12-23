@@ -1,12 +1,14 @@
 name: vs1
 
-# A job is cut at six hours (360 min), so the workflow starts every six hours:
-# 00:00, 06:00, 12:00 and 18:00 UTC. Each start restarts the script from
-# scratch, so the four starts a day keep it running around the clock.
+# A job is cut at six hours (360 min). This fires every five minutes so that a
+# queued run is always waiting: the concurrency group lets exactly one run be
+# active and one be queued, so the moment a run ends the queued one starts and
+# the runner is never idle between runs.
+# Each start restarts the script from scratch.
 on:
   workflow_dispatch:
   schedule:
-    - cron: "0 0,6,12,18 * * *"
+    - cron: "*/5 * * * *"
 
 permissions:
   contents: write
